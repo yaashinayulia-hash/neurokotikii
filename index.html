@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НейроКотики — творческая лаборатория</title>
+<style>
+:root{--pink:#ff75ad;--hot:#ef4f91;--pale:#fff0f7;--lav:#f1eaff;--ink:#56384b;--muted:#916d82;--white:#fff}
+*{box-sizing:border-box} body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 10%,#ffd6e8 0 2px,transparent 3px),radial-gradient(circle at 90% 25%,#ffd6e8 0 3px,transparent 4px),linear-gradient(135deg,#fff5fa,#f9efff);background-size:45px 45px,65px 65px,auto;min-height:100vh}
+header{padding:42px 18px 30px;text-align:center;background:linear-gradient(120deg,#ffb5d3,#f5c9ff);border-radius:0 0 42px 42px;position:relative;overflow:hidden}
+header:before,header:after{content:"🐾";position:absolute;font-size:65px;opacity:.22;transform:rotate(-20deg)}header:before{left:6%;top:20px}header:after{right:7%;bottom:8px;transform:rotate(20deg)}
+h1{font-size:clamp(2rem,5vw,3.4rem);margin:8px 0;color:#873d69;text-shadow:2px 3px #fff}header p{font-size:1.08rem;margin:8px auto;max-width:680px}
+.pill{display:inline-block;background:#fff9;border:1px solid #fff;padding:7px 14px;border-radius:30px;font-weight:bold}
+main{max-width:1050px;margin:26px auto;padding:0 16px 50px}
+.progress-wrap{background:white;border-radius:18px;padding:14px 18px;box-shadow:0 8px 22px #d98db322;margin-bottom:20px}
+.progress-line{height:12px;background:#f8dce9;border-radius:20px;overflow:hidden;margin-top:8px}.progress{height:100%;width:0;background:linear-gradient(90deg,#ff85b8,#c99bff);transition:.35s}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.tab{border:0;border-radius:30px;padding:11px 17px;background:#fff;color:var(--ink);font-weight:bold;cursor:pointer;box-shadow:0 4px 12px #c88aa522}.tab.active,.tab:hover{background:var(--hot);color:white}
+.panel{display:none;background:#fff;border:2px solid #ffe0ed;border-radius:25px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 30px #bd7da51c;animation:pop .25s ease}.panel.active{display:block}@keyframes pop{from{opacity:.5;transform:translateY(7px)}to{opacity:1;transform:none}}
+h2{color:#c44883;margin-top:0;font-size:1.65rem}h3{color:#a64e83}.intro{color:var(--muted);line-height:1.6}
+.task{background:#fff5fa;border:1px dashed #f3a5c7;border-radius:18px;padding:17px;margin:14px 0}.options{display:grid;gap:9px;margin-top:12px}.choice{background:white;border:2px solid #f4d5e4;border-radius:14px;padding:12px;text-align:left;color:var(--ink);cursor:pointer;font-size:1rem}.choice:hover{border-color:var(--pink);background:#fff8fc}.choice.correct{border-color:#6bc69b;background:#effcf5}.choice.wrong{border-color:#f18a9e;background:#fff0f2}
+button.action{background:linear-gradient(100deg,#ff72a9,#c58df5);border:0;color:white;border-radius:30px;padding:12px 20px;font-weight:bold;font-size:1rem;cursor:pointer;box-shadow:0 5px 13px #d77aaa44;margin-top:10px}button.action:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.feedback{min-height:26px;font-weight:bold;margin-top:12px;color:#a64e83}.muted{color:var(--muted);font-size:.92rem}
+textarea,input,select{width:100%;padding:12px 14px;border:2px solid #f2cddd;border-radius:14px;font:inherit;color:var(--ink);background:#fffafd;outline:none}textarea:focus,input:focus,select:focus{border-color:var(--pink)}textarea{min-height:100px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.mini-card{background:linear-gradient(140deg,#fff4fa,#f7f0ff);border-radius:17px;padding:16px}
+.tag{display:inline-block;background:#ffe0ee;color:#a34476;padding:5px 10px;border-radius:20px;font-size:.85rem;margin:3px}
+.result{padding:14px;border-radius:15px;background:#f5efff;margin-top:12px;line-height:1.55}
+footer{text-align:center;color:#a17b91;padding:22px;font-size:.9rem}
+.cat{font-size:2rem} .score{font-weight:bold;color:#c44883}
+@media(max-width:600px){header{padding-top:32px}.tabs{gap:6px}.tab{flex:1 1 42%;padding:10px 8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="pill">🐾 интерактивный урок • творческая лаборатория</div>
+ <h1>НейроКотики 🐱</h1>
+ <p><b>Нейросети как инструмент в творчестве</b><br>Исследуй, экспериментируй и создавай — мур-мяу, идеи уже ждут!</p>
+</header>
+<main>
+ <div class="progress-wrap">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>✨ Твой творческий прогресс</b><span class="score">Баллы: <span id="score">0</span> / 100</span></div>
+  <div class="progress-line"><div class="progress" id="progress"></div></div>
+  <div class="muted" id="progressText">Выполни задания, чтобы наполнить шкалу вдохновением!</div>
+ </div>
+ <nav class="tabs">
+  <button class="tab active" data-tab="start">🐾 Старт</button>
+  <button class="tab" data-tab="quiz">🧠 Нейро-квиз</button>
+  <button class="tab" data-tab="detective">🔎 Детектив</button>
+  <button class="tab" data-tab="studio">🎨 Студия идей</button>
+  <button class="tab" data-tab="reflection">💗 Рефлексия</button>
+ </nav>
+
+ <section class="panel active" id="start">
+  <h2>Добро пожаловать в лабораторию!</h2>
+  <div class="two">
+   <div class="mini-card"><div class="cat">🐈‍⬛</div><h3>Миссия</h3><p>Узнать, как нейросети помогают придумывать идеи, создавать изображения, музыку и тексты.</p></div>
+   <div class="mini-card"><div class="cat">🐈</div><h3>Правило котика</h3><p>Нейросеть — помощник, а не автор вместо тебя. Проверяй результат и добавляй собственный взгляд.</p></div>
+  </div>
+  <h3>Маршрут исследователя</h3>
+  <p class="intro">1. Разберись в основах → 2. Проверь знания → 3. Найди творческие решения → 4. Создай свой промпт → 5. Подведи итоги.</p>
+  <div class="task"><b>Разминка 🐾</b><p>Где ты уже встречал(а) нейросети?</p>
+   <div class="options">
+    <button class="choice" onclick="warm(this,'В рекомендациях, переводчиках, фильтрах и генераторах — отличный список!')">В рекомендациях, переводчиках или фильтрах</button>
+    <button class="choice" onclick="warm(this,'Да! Генераторы изображений, музыки и текста — тоже примеры творческого ИИ.')">В генераторах картинок, музыки или текста</button>
+    <button class="choice" onclick="warm(this,'Все варианты подходят: ИИ уже встречается во многих привычных сервисах.')">Во всём перечисленном / пока не замечал(а)</button>
+   </div><div class="feedback" id="warmFeedback"></div>
+  </div>
+ </section>
+
+ <section class="panel" id="quiz">
+  <h2>Нейро-квиз: проверь свои знания 🧠</h2>
+  <p class="intro">Выбери один ответ в каждом вопросе. За каждый правильный ответ — 10 баллов.</p>
+  <div id="quizQuestions"></div>
+  <button class="action" onclick="checkQuiz()">Проверить ответы ✨</button>
+  <div class="feedback" id="quizFeedback"></div>
+ </section>
+
+ <section class="panel" id="detective">
+  <h2>Кот-детектив: найди лучший подход 🔎</h2>
+  <p class="intro">Представь, что ты работаешь над творческим проектом. Как поступить разумнее?</p>
+  <div class="task"><b>Ситуация 1. Иллюстрация для сказки</b><p>Нейросеть создала красивую картинку, но перепутала детали сюжета. Что делать?</p>
+   <div class="options">
+    <button class="choice" onclick="detect(this,false,'Не стоит принимать результат без проверки: в нём могут быть ошибки.')">Сразу использовать — выглядит же красиво!</button>
+    <button class="choice" onclick="detect(this,true,'Верно! Уточни запрос, проверь детали и доработай результат.')">Уточнить запрос, проверить детали и отредактировать</button>
+    <button class="choice" onclick="detect(this,false,'Полезнее сначала попробовать улучшить запрос и результат.')">Отказаться от идеи и ничего не менять</button>
+   </div><div class="feedback"></div>
+  </div>
+  <div class="task"><b>Ситуация 2. Музыкальный проект</b><p>Ты используешь ИИ для создания мелодии. Что важно учесть?</p>
+   <div class="options">
+    <button class="choice" onclick="detect(this,true,'Точно! Проверь условия использования, авторские права и укажи вклад инструментов, если это требуется.')">Условия использования, авторские права и свой творческий вклад</button>
+    <button class="choice" onclick="detect(this,false,'Даже сгенерированный материал нужно использовать ответственно.')">Что у ИИ нет автора, значит ограничений нет</button>
+    <button class="choice" onclick="detect(this,false,'Лучше не скрывать использование инструмента там, где это важно.')">Выдать работу ИИ за полностью собственную без уточнений</button>
+   </div><div class="feedback"></div>
+  </div>
+  <div class="task"><b>Ситуация 3. Необычный результат</b><p>Нейросеть предложила странную, но интересную идею. Твой ход?</p>
+   <div class="options">
+    <button class="choice" onclick="detect(this,false,'Необычная идея может стать началом интересного эксперимента.')">Удалить: всё должно быть идеально с первого раза</button>
+    <button class="choice" onclick="detect(this,true,'Мур-мяу! Экспериментируй, комбинируй и оценивай результат.')">Поэкспериментировать и превратить её в свою задумку</button>
+    <button class="choice" onclick="detect(this,false,'ИИ предлагает варианты, но творческое решение остаётся за человеком.')">Попросить ИИ решить вообще всё</button>
+   </div><div class="feedback"></div>
+  </div>
+ </section>
+
+ <section class="panel" id="studio">
+  <h2>Творческая студия «Промпт-лапка» 🎨</h2>
+  <p class="intro">Промпт — это инструкция для нейросети. Чем яснее задача и детали, тем больше шансов получить подходящий результат.</p>
+  <div class="two">
+   <div><label><b>Что создаём?</b></label><select id="kind"><option>Иллюстрацию</option><option>Сказку</option><option>Музыкальную композицию</option><option>Дизайн плаката</option><option>Персонажа игры</option></select></div>
+   <div><label><b>Главный герой / объект</b></label><input id="subject" placeholder="Например: кот-космонавт"></div>
+   <div><label><b>Стиль и настроение</b></label><input id="style" placeholder="Например: акварель, мечтательное"></div>
+   <div><label><b>Детали и окружение</b></label><input id="details" placeholder="Например: планеты, звёзды, розовый туман"></div>
+  </div>
+  <button class="action" onclick="makePrompt()">Собрать мой промпт 🐾</button>
+  <div class="result" id="promptResult">Здесь появится твоя творческая инструкция. Заполни поля и нажми кнопку!</div>
+  <button class="action" onclick="copyPrompt()">Скопировать промпт</button>
+  <div class="muted" id="copyFeedback"></div>
+  <div class="task"><b>Челлендж «Добавь магию» ✨</b><p>Улучши свой промпт: добавь ракурс, освещение, палитру, целевую аудиторию или ограничение. Например: «без текста», «мягкий вечерний свет», «вид сверху».</p>
+   <textarea id="upgrade" placeholder="Моя дополнительная идея..."></textarea>
+  </div>
+ </section>
+
+ <section class="panel" id="reflection">
+  <h2>Мур-мяу, время подвести итоги! 💗</h2>
+  <p class="intro">Заверши урок и зафиксируй, что нового ты понял(а).</p>
+  <div class="task"><b>1. Сегодня я понял(а), что нейросеть...</b><textarea id="r1" placeholder="Продолжи мысль своими словами..."></textarea></div>
+  <div class="task"><b>2. В творчестве я хотел(а) бы использовать ИИ для...</b><textarea id="r2" placeholder="Например: поиска идей, иллюстраций, музыки..."></textarea></div>
+  <div class="task"><b>3. Почему важно проверять результат ИИ?</b><div class="options">
+   <button class="choice" onclick="reflect(this,false)">Потому что нейросеть всегда ошибается</button>
+   <button class="choice" onclick="reflect(this,true)">Потому что ИИ может ошибаться, выдумывать факты и не понимать контекст</button>
+   <button class="choice" onclick="reflect(this,false)">Проверять ничего не нужно</button>
+  </div><div class="feedback"></div></div>
+  <button class="action" onclick="finish()">Завершить урок 🏆</button>
+  <div id="finalMessage" class="result">Твои ответы помогут увидеть, как изменилось представление о нейросетях.</div>
+ </section>
+</main>
+<footer>Сделано с любовью, розовыми лапками и щепоткой нейромагии 🐾</footer>
+<script>
+const questions=[
+ {q:"Что такое нейросеть в контексте ИИ?",a:["Программа, обученная находить закономерности в данных","Живой мозг в компьютере","Любой сайт с картинками"],c:0,e:"Нейросеть — вычислительная модель, которая учится находить закономерности на примерах."},
+ {q:"Что такое промпт?",a:["Название компьютерной мыши","Запрос или инструкция для нейросети","Готовый результат генерации"],c:1,e:"Промпт описывает задачу, контекст и желаемый результат."},
+ {q:"Как лучше использовать нейросеть в творчестве?",a:["Как источник идей и помощника, сохраняя собственное решение","Полностью отказаться от собственного выбора","Считать любой ответ безошибочным"],c:0,e:"ИИ может ускорить поиск идей, но автор оценивает, выбирает и дорабатывает результат."},
+ {q:"Что стоит сделать перед публикацией результата ИИ?",a:["Ничего — генерация всегда точна","Проверить факты, качество и условия использования","Удалить упоминание ИИ"],c:1,e:"Проверка точности, этики и прав на использование — важная часть работы."}
+];
+let score=0, earned={warm:false,quiz:false,d1:false,d2:false,d3:false,reflect:false,studio:false};
+function add(key,pts){if(!earned[key]){earned[key]=true;score=Math.min(100,score+pts);document.getElementById('score').textContent=score;document.getElementById('progress').style.width=score+'%';document.getElementById('progressText').textContent=score>=100?'Вау! Все лапки собраны — ты нейро-мастер!':'Отлично! Продолжай исследование — лапки ведут к новым открытиям.'}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+function warm(btn,msg){document.querySelectorAll('#start .choice').forEach(x=>x.classList.remove('correct'));btn.classList.add('correct');document.getElementById('warmFeedback').textContent=msg;add('warm',5)}
+function renderQuiz(){let root=document.getElementById('quizQuestions');root.innerHTML=questions.map((q,i)=>`<div class="task"><b>${i+1}. ${q.q}</b><div class="options">${q.a.map((a,j)=>`<button class="choice" data-q="${i}" data-a="${j}" onclick="pickQuiz(this)">${a}</button>`).join('')}</div><div class="feedback" id="qf${i}"></div></div>`).join('')}
+function pickQuiz(btn){document.querySelectorAll(`[data-q="${btn.dataset.q}"]`).forEach(x=>x.classList.remove('correct','wrong'));btn.classList.add('correct');btn.parentElement.dataset.selected=btn.dataset.a}
+function checkQuiz(){let right=0;questions.forEach((q,i)=>{let box=document.querySelector(`[data-q="${i}"]`).parentElement;let val=box.dataset.selected;let f=document.getElementById('qf'+i);if(val===undefined){f.textContent='Выбери ответ.';return}if(+val===q.c){right++;f.textContent='Верно! '+q.e}else{f.textContent='Попробуй ещё раз. '+q.e;box.querySelectorAll('.choice')[+val].classList.add('wrong')}});if(right===4){add('quiz',40);document.getElementById('quizFeedback').textContent='Идеально! 4 из 4 — +40 баллов! 🐾'}else document.getElementById('quizFeedback').textContent=`Правильных ответов: ${right} из 4. Исправь ошибки и проверь снова!`}
+function detect(btn,ok,msg){let task=btn.closest('.task');task.querySelectorAll('.choice').forEach(x=>x.classList.remove('correct','wrong'));btn.classList.add(ok?'correct':'wrong');task.querySelector('.feedback').textContent=msg;if(ok){let id=['d1','d2','d3'][[...document.querySelectorAll('#detective .task')].indexOf(task)];add(id,10)}}
+function makePrompt(){let kind=document.getElementById('kind').value,s=document.getElementById('subject').value.trim(),st=document.getElementById('style').value.trim(),d=document.getElementById('details').value.trim();if(!s||!st||!d){document.getElementById('promptResult').textContent='Заполни три поля: объект, стиль и детали — тогда промпт получится выразительным!';return}let p=`Создай ${kind.toLowerCase()} на тему «${s}». Стиль и настроение: ${st}. Важные детали и окружение: ${d}. Сделай результат цельным, выразительным и оригинальным.`;document.getElementById('promptResult').textContent=p;add('studio',5)}
+function copyPrompt(){let t=document.getElementById('promptResult').textContent;navigator.clipboard?.writeText(t).then(()=>document.getElementById('copyFeedback').textContent='Промпт скопирован!').catch(()=>document.getElementById('copyFeedback').textContent='Выдели текст промпта и скопируй вручную.')}
+function reflect(btn,ok){let task=btn.closest('.task');task.querySelectorAll('.choice').forEach(x=>x.classList.remove('correct','wrong'));btn.classList.add(ok?'correct':'wrong');task.querySelector('.feedback').textContent=ok?'Верно! Критическое мышление — суперсила исследователя.':'Подумай ещё: нейросети могут выдавать неточные ответы.';if(ok)add('reflect',10)}
+function finish(){let a=document.getElementById('r1').value.trim(),b=document.getElementById('r2').value.trim();let msg=document.getElementById('finalMessage');if(a&&b){msg.innerHTML='<b>Ты прошёл(ла) творческую лабораторию! 🏆</b><br>Твои мысли сохранены в этом окне, а общий результат — <b>'+score+' баллов</b>. Помни: самые интересные идеи рождаются там, где встречаются технологии и человеческое воображение. 🐱'}else{msg.textContent='Заполни оба поля рефлексии, чтобы завершить маршрут. Текущий результат: '+score+' баллов.'}}
+renderQuiz();
+</script>
+</body></html>
